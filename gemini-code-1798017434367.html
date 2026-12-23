@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Term 4 Review — Vocabulary Match-Up</title>
+<style>
+  body {
+    margin: 0;
+    padding: 20px;
+    background-color: #FAF3E6;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #3D0F19;
+  }
+  .game-box {
+    max-width: 860px;
+    margin: 0 auto;
+    background: #FFFFFF;
+    border: 2px solid #D4AF37;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 6px 18px rgba(61, 15, 25, 0.14);
+  }
+  .header {
+    background: linear-gradient(135deg, #5A1A28 0%, #3D0F19 100%);
+    color: #FAF3E6;
+    padding: 20px 26px;
+    border-bottom: 4px solid #D4AF37;
+    text-align: center;
+  }
+  .header p {
+    margin: 0 0 4px 0;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: #D4AF37;
+    font-weight: 700;
+  }
+  .header h1 {
+    margin: 0;
+    font-size: 24px;
+    color: #FFFFFF;
+  }
+  .content {
+    padding: 24px;
+    background-color: #FAF3E6;
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: #5A1A28;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+  }
+  .card {
+    background: #FFFFFF;
+    border: 2px solid #E6D5B8;
+    border-top: 5px solid #5A1A28;
+    border-radius: 10px;
+    padding: 16px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    min-height: 120px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: #D4AF37;
+    box-shadow: 0 6px 14px rgba(90, 26, 40, 0.15);
+  }
+  .card.selected {
+    border-color: #D4AF37;
+    background-color: #FFF9E6;
+    box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.35);
+  }
+  .card.matched {
+    border-color: #2E7D32;
+    border-top-color: #2E7D32;
+    background-color: #EBF7EC;
+    cursor: default;
+    opacity: 0.85;
+  }
+  .card.wrong {
+    border-color: #B71C1C;
+    background-color: #FDECEA;
+  }
+  .icon {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .word {
+    font-size: 16px;
+    font-weight: 700;
+    color: #3D0F19;
+  }
+  .def {
+    font-size: 13px;
+    color: #5A1A28;
+    line-height: 1.4;
+  }
+  .controls {
+    text-align: center;
+  }
+  .btn {
+    background: #5A1A28;
+    color: #FAF3E6;
+    border: 2px solid #D4AF37;
+    padding: 10px 24px;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn:hover {
+    background: #3D0F19;
+  }
+  .message {
+    margin-top: 14px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: #5A1A28;
+    color: #FAF3E6;
+    border-left: 6px solid #D4AF37;
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="game-box">
+  <div class="header">
+    <p>Grade 6 ELA &bull; Term 4, Week 6 &bull; Lesson 1 Warm-Up</p>
+    <h1>&#128218; Vocabulary Review Match-Up</h1>
+  </div>
+
+  <div class="content">
+    <div class="status-bar">
+      <span id="score">Matches: 0 / 6</span>
+      <span id="attempts">Tries: 0</span>
+    </div>
+
+    <div class="grid" id="board"></div>
+
+    <div class="controls">
+      <button class="btn" onclick="initGame()">&#128260; Shuffle &amp; Play Again</button>
+    </div>
+
+    <div class="message" id="msg">Click a <strong>word card</strong> and its matching <strong>meaning card</strong>!</div>
+  </div>
+</div>
+
+<script>
+  const pairs = [
+    { id: 1, icon: "&#128220;", word: "Ordinance", def: "An official rule or law made by a city or government." },
+    { id: 2, icon: "&#9878;&#65039;", word: "Unethical", def: "Not right or fair according to moral rules." },
+    { id: 3, icon: "&#129409;", word: "Ferocious", def: "Very fierce, wild, or frightening." },
+    { id: 4, icon: "&#127969;", word: "Hospitality", def: "Friendly and generous treatment of guests." },
+    { id: 5, icon: "&#128290;", word: "Sequence", def: "The order in which events happen one after another." },
+    { id: 6, icon: "&#127894;&#65039;", word: "Privilege", def: "A special right or advantage given to someone." }
+  ];
+
+  let selected = [];
+  let matches = 0;
+  let attempts = 0;
+  let lock = false;
+
+  function shuffle(arr) {
+    return arr.sort(() => Math.random() - 0.5);
+  }
+
+  function initGame() {
+    const board = document.getElementById('board');
+    board.innerHTML = '';
+    selected = [];
+    matches = 0;
+    attempts = 0;
+    lock = false;
+    document.getElementById('score').textContent = `Matches: 0 / ${pairs.length}`;
+    document.getElementById('attempts').textContent = 'Tries: 0';
+    document.getElementById('msg').innerHTML = 'Click a <strong>word card</strong> and its matching <strong>meaning card</strong>!';
+
+    const cards = [];
+    pairs.forEach(p => {
+      cards.push({ id: p.id, type: 'word', html: `<div class="icon">${p.icon}</div><div class="word">${p.word}</div>` });
+      cards.push({ id: p.id, type: 'def', html: `<div class="def">${p.def}</div>` });
+    });
+
+    shuffle(cards).forEach((c, index) => {
+      const div = document.createElement('div');
+      div.className = 'card';
+      div.dataset.id = c.id;
+      div.dataset.type = c.type;
+      div.innerHTML = c.html;
+      div.onclick = () => handleClick(div);
+      board.appendChild(div);
+    });
+  }
+
+  function handleClick(card) {
+    if (lock || card.classList.contains('matched') || card.classList.contains('selected')) return;
+
+    card.classList.add('selected');
+    selected.push(card);
+
+    if (selected.length === 2) {
+      lock = true;
+      attempts++;
+      document.getElementById('attempts').textContent = `Tries: ${attempts}`;
+      const [c1, c2] = selected;
+
+      if (c1.dataset.id === c2.dataset.id && c1.dataset.type !== c2.dataset.type) {
+        c1.classList.remove('selected');
+        c2.classList.remove('selected');
+        c1.classList.add('matched');
+        c2.classList.add('matched');
+        matches++;
+        document.getElementById('score').textContent = `Matches: ${matches} / ${pairs.length}`;
+        document.getElementById('msg').innerHTML = matches === pairs.length
+          ? '&#127881; Amazing job! You matched all 6 review words!'
+          : '&#9989; Great match! Keep going!';
+        selected = [];
+        lock = false;
+      } else {
+        c1.classList.add('wrong');
+        c2.classList.add('wrong');
+        document.getElementById('msg').innerHTML = '&#10060; Not a match — try again!';
+        setTimeout(() => {
+          c1.classList.remove('selected', 'wrong');
+          c2.classList.remove('selected', 'wrong');
+          selected = [];
+          lock = false;
+        }, 700);
+      }
+    }
+  }
+
+  initGame();
+</script>
+
+</body>
+</html>
